@@ -1,0 +1,68 @@
+/*
+ * Design tokens. Change the look of the whole site here.
+ * Dark theme is the default (and only) theme for now.
+ */
+@font-face {
+  font-family: 'Noto Sans Georgian';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/noto-sans-georgian-georgian-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31;
+}
+@font-face {
+  font-family: 'Noto Sans Georgian';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/noto-sans-georgian-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Noto Sans Georgian';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/noto-sans-georgian-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* colours */
+  --c-bg: #0a0f1e;
+  --c-surface: #121a30;
+  --c-surface-2: #18223d;
+  --c-row-alt: #0f1628;
+  --c-border: #26314f;
+  --c-text: #eef2fa;
+  --c-muted: #a3aecb;
+  --c-sub: #8f9bbb;          /* substituted (missed-tour) scores */
+  --c-accent: #ffb020;       /* amber: the "spinning top" */
+  --c-accent-2: #e8483f;     /* red: arrow */
+  --c-link: #8fcbff;
+  --c-focus: #ffd166;
+  --c-up: #2fd39a;           /* promotion zone */
+  --c-down: #ff6b7a;         /* relegation zone */
+
+  /* type */
+  --font-sans: 'Noto Sans Georgian', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-sm: 0.8125rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: clamp(1.5rem, 4vw, 2rem);
+  --fs-hero: clamp(1.75rem, 6vw, 2.75rem);
+
+  /* spacing */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+
+  /* shape */
+  --radius: 10px;
+  --wrap: 72rem;
+  --col-place: 3.5rem;       /* width of the sticky place column */
+}
