@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "test": "vitest run",
     "verify": "tsx scripts/verify-totals.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "astro sync && tsc --noEmit"
   },
   "dependencies": {
     "astro": "^7.5.2",
