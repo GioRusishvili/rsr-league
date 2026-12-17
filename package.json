@@ -8,7 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "verify": "node --experimental-strip-types scripts/verify-totals.ts"
+    "verify": "tsx scripts/verify-totals.ts"
   },
   "dependencies": {
     "astro": "^7.5.2",
@@ -16,6 +16,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }
