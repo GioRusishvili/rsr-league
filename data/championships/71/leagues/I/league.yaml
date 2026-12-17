@@ -1,0 +1,12 @@
+promote: 0 # TODO: unknown yet
+relegate: 0 # TODO: unknown yet
+tours:
+  - { n: 1 }
+  - { n: 2 }
+  - { n: 3 }
+  - { n: 4 }
+  - { n: 5 }
+  - n: 6
+    date: "2026-12-20"
+    hosts: [მიხეილ სამხარაძე, დავით ლომინაძე]
+    authors: [ცოტნე გვასალია, გიგა ჭალიგავა]

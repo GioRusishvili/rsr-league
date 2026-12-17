@@ -1,0 +1,20 @@
+# Site-wide settings.
+# current: number of the championship shown on the home page, calendar and standings.
+current: 71
+
+# Leagues known to the site. `id` is the folder name and URL segment.
+# `order`: smaller = higher league. `time`: default start time of its tours.
+# To add the Super League later, add an entry here (e.g. id: super, order: 0)
+# and list it in a championship.yaml.
+leagues:
+  - id: higher
+    name: უმაღლესი ლიგა
+    order: 1
+  - id: I
+    name: I ლიგა
+    order: 2
+    time: "15:00"
+  - id: II
+    name: II ლიგა
+    order: 3
+    time: "13:00"
