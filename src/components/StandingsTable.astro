@@ -1,0 +1,77 @@
+---
+import { ka } from '../i18n/ka';
+import { formatDate, formatShortDate } from '../lib/format';
+import { paths } from '../lib/paths';
+import { formatPlace, type Standings } from '../lib/standings';
+import type { Dataset, League } from '../lib/types';
+import { teamName, toursWithResults } from '../lib/site';
+
+interface Props {
+  data: Dataset;
+  champ: number;
+  league: League;
+  standings: Standings;
+}
+const { data, champ, league, standings } = Astro.props;
+const linked = new Set(toursWithResults(league).map((t) => t.n));
+const captionId = `standings-${champ}-${league.id}`;
+const { promoteLineAfter, relegateLineAfter } = standings;
+const anyUndecided = standings.rows.some((r) => r.zoneUndecided);
+const anySubstituted = standings.rows.some((r) => r.cells.some((c) => c?.substituted));
+---
+<div class="table-scroll" role="region" aria-labelledby={captionId} tabindex="0">
+  <table class="data-table standings">
+    <caption id={captionId}>{league.name} — {ka.championship(champ)}</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="c-place"><abbr title={ka.col.place}>{ka.col.placeShort}</abbr></th>
+        <th scope="col" class="c-team">{ka.col.team}</th>
+        <th scope="col" class="c-captain">{ka.col.captain}</th>
+        {league.tours.map((t) => {
+          const label = t.date ? formatShortDate(t.date) : ka.tourShort(t.n);
+          const title = `${ka.tour(t.n)}${t.date ? ' · ' + formatDate(t.date) : ''}`;
+          return (
+            <th scope="col" class="num c-tour">
+              {linked.has(t.n) ? <a href={paths.tour(champ, league.id, t.n)} title={title}>{label}</a> : <span title={title}>{label}</span>}
+            </th>
+          );
+        })}
+        <th scope="col" class="num c-total">{ka.col.total}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {standings.rows.map((row, i) => {
+        const team = data.teams.get(row.teamId);
+        const classes = [
+          row.zone ? `zone-${row.zone}` : '',
+          promoteLineAfter === i + 1 ? 'line-promote' : '',
+          relegateLineAfter === i + 1 ? 'line-relegate' : '',
+        ].join(' ').trim();
+        return (
+          <tr class={classes || undefined}>
+            <td class:list={['c-place', 'num', { undecided: row.zoneUndecided }]}>{formatPlace(row.place)}</td>
+            <th scope="row" class="c-team">{teamName(data, row.teamId)}</th>
+            <td class="c-captain">{team?.captain ?? ''}</td>
+            {row.cells.map((cell) =>
+              cell === null ? (
+                <td class="num c-tour" />
+              ) : cell.substituted ? (
+                <td class="num c-tour sub">{cell.value}<span class="sr-only"> (გამოტოვებული ტური)</span></td>
+              ) : (
+                <td class="num c-tour">{cell.value}</td>
+              ),
+            )}
+            <td class="num c-total">{row.total}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>
+<ul class="legend">
+  {anySubstituted && <li><span class="swatch swatch-sub" aria-hidden="true">6</span>{ka.legend.substituted}</li>}
+  {promoteLineAfter !== null && <li><span class="swatch swatch-promote" aria-hidden="true"></span>{ka.legend.promote(league.promote)}</li>}
+  {relegateLineAfter !== null && <li><span class="swatch swatch-relegate" aria-hidden="true"></span>{ka.legend.relegate(league.relegate)}</li>}
+  {anyUndecided && <li><span class="swatch swatch-undecided" aria-hidden="true"></span>{ka.legend.undecided}</li>}
+  <li><span class="swatch swatch-shared" aria-hidden="true">5–9</span>{ka.legend.sharedPlaces}</li>
+</ul>

@@ -19,11 +19,12 @@ const champNum = Number(process.argv[2] ?? data.current);
 const leagueId = process.argv[3] ?? 'II';
 
 const champ = data.championships.get(champNum);
-const league = champ && findLeague(champ, leagueId);
-if (!league) {
+const found = champ && findLeague(champ, leagueId);
+if (!found) {
   console.error(`No league "${leagueId}" in championship ${champNum}.`);
   process.exit(1);
 }
+const league = found;
 
 const dir = join(process.cwd(), 'sources', String(champNum), leagueId);
 const published = existsSync(dir)

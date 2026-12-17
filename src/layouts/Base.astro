@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import { ka } from '../i18n/ka';
+import { paths, REPO_URL, url } from '../lib/paths';
+import { loadData, currentChampionship } from '../lib/data';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Which nav item to mark as current. */
+  section?: 'home' | 'calendar' | 'standings' | 'about';
+}
+
+const { title, description = 'თბილისის „რა? სად? როდის?“ ლიგის შედეგები, ცხრილები და კალენდარი. არაოფიციალური ფან-საიტი.', section } = Astro.props;
+const champ = currentChampionship(loadData());
+const fullTitle = title ? `${title} · ${ka.siteName}` : `${ka.siteName} — ${ka.siteTagline}`;
+const nav = [
+  { key: 'home', href: paths.home(), label: ka.nav.home },
+  { key: 'calendar', href: paths.calendar(), label: ka.nav.calendar },
+  { key: 'standings', href: paths.championship(champ.number), label: ka.nav.standings },
+  { key: 'about', href: paths.about(), label: ka.nav.about },
+] as const;
+---
+<!doctype html>
+<html lang="ka">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b1020" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">გადასვლა შიგთავსზე</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href={paths.home()}>
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-text">
+            <strong>{ka.siteName}</strong>
+            <small>{ka.siteTagline}</small>
+          </span>
+        </a>
+        <nav aria-label="მთავარი ნავიგაცია">
+          <ul class="nav">
+            {nav.map((item) => (
+              <li>
+                <a href={item.href} aria-current={section === item.key ? 'page' : undefined}>{item.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p><strong>{ka.footer.unofficial}</strong> · <a href={REPO_URL}>{ka.footer.repo}</a></p>
+        <p class="muted">{ka.footer.note}</p>
+      </div>
+    </footer>
+  </body>
+</html>

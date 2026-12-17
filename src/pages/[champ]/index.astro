@@ -1,0 +1,48 @@
+---
+// Championship overview: links to every league table. Generated for every
+// championship folder, so past championships get a page by adding data only.
+import Base from '../../layouts/Base.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { ka } from '../../i18n/ka';
+import { loadData } from '../../lib/data';
+import { paths } from '../../lib/paths';
+import { leagueStandings, playedTours, teamName } from '../../lib/site';
+import type { Championship } from '../../lib/types';
+
+export function getStaticPaths() {
+  return [...loadData().championships.values()].map((champ) => ({
+    params: { champ: String(champ.number) },
+    props: { champ },
+  }));
+}
+
+const { champ } = Astro.props as { champ: Championship };
+const data = loadData();
+---
+<Base title={`${ka.nav.standings} · ${ka.championship(champ.number)}`} section="standings">
+  <h1 class="page-title">{ka.nav.standings} <span class="muted">· {ka.championship(champ.number)} · {champ.season}</span></h1>
+  <div class="league-grid">
+    {champ.leagues.map((league) => {
+      const s = leagueStandings(data, league);
+      const leader = s.rows.filter((r) => r.place.from === 1);
+      return (
+        <a class="panel panel-link" href={paths.standings(champ.number, league.id)}>
+          <h2>{league.name}</h2>
+          {s.rows.length === 0 ? (
+            <EmptyState />
+          ) : (
+            <>
+              <p class="muted small">{ka.playedOf(playedTours(league).length, league.tours.length)} · {ka.teamsCount(s.rows.length)}</p>
+              <p class="leader">
+                <span class="leader-label">ლიდერი</span>
+                <strong>{leader.map((r) => teamName(data, r.teamId)).join(', ')}</strong>
+                <span class="num leader-total">{leader[0].total}</span>
+              </p>
+            </>
+          )}
+          <span class="more" aria-hidden="true">{ka.fullTable} →</span>
+        </a>
+      );
+    })}
+  </div>
+</Base>

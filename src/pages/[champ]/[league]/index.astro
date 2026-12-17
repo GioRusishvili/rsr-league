@@ -1,0 +1,38 @@
+---
+import Base from '../../../layouts/Base.astro';
+import StandingsTable from '../../../components/StandingsTable.astro';
+import LeagueTabs from '../../../components/LeagueTabs.astro';
+import EmptyState from '../../../components/EmptyState.astro';
+import { ka } from '../../../i18n/ka';
+import { loadData } from '../../../lib/data';
+import { leagueStandings, playedTours } from '../../../lib/site';
+import type { Championship, League } from '../../../lib/types';
+
+export function getStaticPaths() {
+  return [...loadData().championships.values()].flatMap((champ) =>
+    champ.leagues.map((league) => ({
+      params: { champ: String(champ.number), league: league.id },
+      props: { champ, league },
+    })),
+  );
+}
+
+const { champ, league } = Astro.props as { champ: Championship; league: League };
+const data = loadData();
+const standings = leagueStandings(data, league);
+const time = data.leagues.find((l) => l.id === league.id)?.time;
+---
+<Base title={`${league.name} · ${ka.nav.standings}`} section="standings">
+  <LeagueTabs champ={champ} active={league.id} />
+  <h1 class="page-title">{league.name} <span class="muted">· {ka.championship(champ.number)}</span></h1>
+  <p class="lead">
+    {ka.playedOf(playedTours(league).length, league.tours.length)}
+    {standings.rows.length > 0 && <> · {ka.teamsCount(standings.rows.length)}</>}
+    {time && <> · კვირაობით {time}, {champ.venue}</>}
+  </p>
+  {standings.rows.length === 0 ? (
+    <EmptyState />
+  ) : (
+    <StandingsTable data={data} champ={champ.number} league={league} standings={standings} />
+  )}
+</Base>

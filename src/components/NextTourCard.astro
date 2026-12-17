@@ -1,0 +1,55 @@
+---
+import { ka } from '../i18n/ka';
+import { formatDate, formatWeekday, todayInTbilisi } from '../lib/format';
+import type { MatchDay } from '../lib/site';
+import SpinningTop from './SpinningTop.astro';
+
+interface Props { days: MatchDay[] }
+const { days } = Astro.props;
+// Render every match day that is still upcoming at build time. A tiny script
+// below picks the right one in the browser, so the card stays correct between
+// weekly rebuilds. Without JS the build-time choice is shown.
+const today = todayInTbilisi();
+const upcoming = days.filter((d) => d.date >= today);
+---
+<section class="next-card" aria-labelledby="next-title" data-next-card>
+  <div class="next-top"><SpinningTop size={112} /></div>
+  <div class="next-body">
+    <h2 id="next-title" class="eyebrow">{ka.next.title}</h2>
+    {upcoming.map((day, i) => (
+      <div class="next-day" data-date={day.date} hidden={i !== 0}>
+        <p class="next-date">
+          <time datetime={day.date}>{formatDate(day.date)}</time>
+          <span class="next-weekday">{formatWeekday(day.date)}</span>
+        </p>
+        <p class="next-venue">{day.venue}</p>
+        <ul class="next-games" aria-label={ka.next.leagues}>
+          {day.games.map((g) => (
+            <li>
+              <span class="next-time num">{g.time ?? '—'}</span>
+              <span class="next-league">{g.leagueName}</span>
+              <span class="next-tour">{ka.tour(g.tour)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    <p class="next-none" data-next-none hidden={upcoming.length > 0}>{ka.next.none}</p>
+  </div>
+</section>
+<script is:inline>
+  (function () {
+    var card = document.querySelector('[data-next-card]');
+    if (!card) return;
+    // Tbilisi is UTC+4 all year.
+    var today = new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 10);
+    var days = card.querySelectorAll('[data-date]');
+    var shown = false;
+    for (var i = 0; i < days.length; i++) {
+      var show = !shown && days[i].getAttribute('data-date') >= today;
+      days[i].hidden = !show;
+      if (show) shown = true;
+    }
+    card.querySelector('[data-next-none]').hidden = shown;
+  })();
+</script>

@@ -1,0 +1,24 @@
+---
+/**
+ * The site's own "spinning top" motif: a 13-sector table with an arrow,
+ * a nod to the TV show. Decorative only. Not the club's logo.
+ */
+interface Props { size?: number; spin?: boolean }
+const { size = 96, spin = true } = Astro.props;
+const sectors = Array.from({ length: 13 }, (_, i) => i);
+const r = 46;
+const pt = (a: number, rad: number) => [50 + rad * Math.sin(a), 50 - rad * Math.cos(a)].map((v) => v.toFixed(2)).join(' ');
+---
+<svg class:list={['top', { spin }]} width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <circle cx="50" cy="50" r="48" class="top-rim" />
+  {sectors.map((i) => {
+    const a0 = (i / 13) * 2 * Math.PI;
+    const a1 = ((i + 1) / 13) * 2 * Math.PI;
+    return <path d={`M50 50 L${pt(a0, r)} A${r} ${r} 0 0 1 ${pt(a1, r)} Z`} class={i % 2 ? 'top-a' : 'top-b'} />;
+  })}
+  <circle cx="50" cy="50" r="15" class="top-hub" />
+  <g class="top-arrow">
+    <path d="M50 12 L57 50 L50 56 L43 50 Z" />
+  </g>
+  <circle cx="50" cy="50" r="4" class="top-pin" />
+</svg>

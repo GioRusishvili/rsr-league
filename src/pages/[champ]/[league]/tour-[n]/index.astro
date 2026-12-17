@@ -1,0 +1,46 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import TourTable from '../../../../components/TourTable.astro';
+import LeagueTabs from '../../../../components/LeagueTabs.astro';
+import { ka } from '../../../../i18n/ka';
+import { loadData } from '../../../../lib/data';
+import { formatDate, formatWeekday } from '../../../../lib/format';
+import { paths } from '../../../../lib/paths';
+import { toursWithResults } from '../../../../lib/site';
+import type { Championship, League, Tour } from '../../../../lib/types';
+
+export function getStaticPaths() {
+  return [...loadData().championships.values()].flatMap((champ) =>
+    champ.leagues.flatMap((league) =>
+      toursWithResults(league).map((tour) => ({
+        params: { champ: String(champ.number), league: league.id, n: String(tour.n) },
+        props: { champ, league, tour },
+      })),
+    ),
+  );
+}
+
+const { champ, league, tour } = Astro.props as { champ: Championship; league: League; tour: Tour };
+const data = loadData();
+const withResults = toursWithResults(league);
+const idx = withResults.findIndex((t) => t.n === tour.n);
+const prev = withResults[idx - 1];
+const next = withResults[idx + 1];
+const title = `${ka.tour(tour.n)} · ${league.name}`;
+---
+<Base title={title} section="standings">
+  <LeagueTabs champ={champ} active={league.id} />
+  <h1 class="page-title">{ka.tour(tour.n)} <span class="muted">· {league.name} · {ka.championship(champ.number)}</span></h1>
+  <dl class="meta">
+    <div><dt>{ka.col.date}</dt><dd>{tour.date ? <><time datetime={tour.date}>{formatDate(tour.date)}</time>, {formatWeekday(tour.date)}{tour.time && `, ${tour.time}`}</> : ka.unknown}</dd></div>
+    <div><dt>{tour.authors.length > 1 ? ka.authors : ka.author}</dt><dd>{tour.authors.length ? tour.authors.join(', ') : ka.unknown}</dd></div>
+    {tour.hosts.length > 0 && <div><dt>{ka.hosts}</dt><dd>{tour.hosts.join(', ')}</dd></div>}
+    <div><dt>{ka.col.venue}</dt><dd>{tour.venue}</dd></div>
+  </dl>
+  <TourTable data={data} results={tour.results ?? []} caption={title} />
+  <nav class="pager" aria-label="ტურები">
+    {prev ? <a href={paths.tour(champ.number, league.id, prev.n)}>{ka.prevTour}</a> : <span />}
+    <a href={paths.standings(champ.number, league.id)}>{ka.nav.standings}</a>
+    {next ? <a href={paths.tour(champ.number, league.id, next.n)}>{ka.nextTour}</a> : <span />}
+  </nav>
+</Base>

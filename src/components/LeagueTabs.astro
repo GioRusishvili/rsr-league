@@ -1,0 +1,14 @@
+---
+import { paths } from '../lib/paths';
+import type { Championship } from '../lib/types';
+
+interface Props { champ: Championship; active?: string }
+const { champ, active } = Astro.props;
+---
+<nav class="tabs" aria-label="ლიგები">
+  <ul>
+    {champ.leagues.map((l) => (
+      <li><a href={paths.standings(champ.number, l.id)} aria-current={l.id === active ? 'page' : undefined}>{l.name}</a></li>
+    ))}
+  </ul>
+</nav>

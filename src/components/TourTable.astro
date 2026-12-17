@@ -1,0 +1,47 @@
+---
+import { ka } from '../i18n/ka';
+import { formatPlace, rankTour } from '../lib/standings';
+import { compareTeamNames, teamName } from '../lib/site';
+import type { Dataset, TourResultRow } from '../lib/types';
+
+interface Props {
+  data: Dataset;
+  results: TourResultRow[];
+  caption: string;
+}
+const { data, results, caption } = Astro.props;
+const ranked = rankTour(results, compareTeamNames(data));
+const anyGuest = results.some((r) => r.guest);
+const anyNoHalves = results.some((r) => r.half1 === null);
+const id = 'tour-table';
+---
+{anyNoHalves && <p class="note">{ka.legend.halvesUnknown}</p>}
+<div class="table-scroll" role="region" aria-labelledby={id} tabindex="0">
+  <table class="data-table tour">
+    <caption id={id}>{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="c-place"><abbr title={ka.col.place}>{ka.col.placeShort}</abbr></th>
+        <th scope="col" class="c-team">{ka.col.team}</th>
+        <th scope="col" class="num"><abbr title={ka.col.half1}>{ka.col.half1Short}</abbr></th>
+        <th scope="col" class="num"><abbr title={ka.col.half2}>{ka.col.half2Short}</abbr></th>
+        <th scope="col" class="num c-total">{ka.col.total}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {ranked.map(({ row, place }) => (
+        <tr class:list={{ guest: row.guest }}>
+          <td class="c-place num">{formatPlace(place)}</td>
+          <th scope="row" class="c-team">{teamName(data, row.teamId)}{row.guest && <><span aria-hidden="true">*</span><span class="sr-only"> (არ მონაწილეობს ლიგის ცხრილში)</span></>}</th>
+          <td class="num">{row.half1 ?? '—'}</td>
+          <td class="num">{row.half2 ?? '—'}</td>
+          <td class="num c-total">{row.total}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<ul class="legend">
+  {anyGuest && <li>{ka.legend.guest}</li>}
+  <li><span class="swatch swatch-shared" aria-hidden="true">5–9</span>{ka.legend.sharedPlaces}</li>
+</ul>

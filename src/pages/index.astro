@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import NextTourCard from '../components/NextTourCard.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { ka } from '../i18n/ka';
+import { loadData, currentChampionship } from '../lib/data';
+import { paths } from '../lib/paths';
+import { leagueStandings, matchDays, playedTours, teamName } from '../lib/site';
+import { formatPlace } from '../lib/standings';
+
+const TOP = 5;
+const data = loadData();
+const champ = currentChampionship(data);
+const leagues = champ.leagues.map((league) => ({ league, standings: leagueStandings(data, league) }));
+---
+<Base section="home">
+  <h1 class="page-title">{ka.championship(champ.number)} <span class="muted">· {champ.season}</span></h1>
+  <NextTourCard days={matchDays(champ)} />
+
+  <div class="league-grid">
+    {leagues.map(({ league, standings }) => (
+      <section class="panel" aria-labelledby={`top-${league.id}`}>
+        <header class="panel-head">
+          <h2 id={`top-${league.id}`}>{league.name}</h2>
+          {standings.rows.length > 0 && (
+            <span class="muted small">{ka.playedOf(playedTours(league).length, league.tours.length)}</span>
+          )}
+        </header>
+        {standings.rows.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <table class="data-table mini">
+            <caption class="sr-only">{league.name} — ლიდერები</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="c-place"><abbr title={ka.col.place}>{ka.col.placeShort}</abbr></th>
+                <th scope="col" class="c-team">{ka.col.team}</th>
+                <th scope="col" class="num c-total">{ka.col.total}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {standings.rows.slice(0, TOP).map((row) => (
+                <tr>
+                  <td class="c-place num">{formatPlace(row.place)}</td>
+                  <th scope="row" class="c-team">{teamName(data, row.teamId)}</th>
+                  <td class="num c-total">{row.total}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <p class="panel-foot"><a class="more" href={paths.standings(champ.number, league.id)}>{ka.fullTable} →</a></p>
+      </section>
+    ))}
+  </div>
+</Base>

@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import { ka } from '../i18n/ka';
+import { loadData, currentChampionship } from '../lib/data';
+import { formatDate, formatWeekday } from '../lib/format';
+import { paths } from '../lib/paths';
+import { toursWithResults } from '../lib/site';
+
+const data = loadData();
+const champ = currentChampionship(data);
+const list = (xs: string[]) => (xs.length ? xs.join(', ') : '—');
+---
+<Base title={ka.nav.calendar} section="calendar">
+  <h1 class="page-title">{ka.nav.calendar} <span class="muted">· {ka.championship(champ.number)}</span></h1>
+  <p class="lead">ტურები იმართება კვირაობით. ადგილი: {champ.venue}.</p>
+
+  {champ.leagues.map((league) => {
+    const played = new Set(toursWithResults(league).map((t) => t.n));
+    const id = `cal-${league.id}`;
+    return (
+      <section class="block" aria-labelledby={id}>
+        <h2 id={id}>{league.name}</h2>
+        <div class="table-scroll" role="region" aria-labelledby={`${id}-cap`} tabindex="0">
+          <table class="data-table calendar">
+            <caption id={`${id}-cap`} class="sr-only">{league.name} — კალენდარი</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="c-place">{ka.col.tour}</th>
+                <th scope="col" class="c-team">{ka.col.date}</th>
+                <th scope="col" class="num">{ka.col.time}</th>
+                <th scope="col">{ka.col.authors}</th>
+                <th scope="col">{ka.col.hosts}</th>
+                <th scope="col">{ka.col.results}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {league.tours.map((t) => (
+                <tr class:list={{ played: played.has(t.n) }}>
+                  <td class="c-place num">{t.n}</td>
+                  <th scope="row" class="c-team">
+                    {t.date ? (
+                      <>
+                        <time datetime={t.date}>{formatDate(t.date)}</time>
+                        <span class="muted small"> · {formatWeekday(t.date)}</span>
+                      </>
+                    ) : (
+                      <span class="muted">{ka.unknownDate}</span>
+                    )}
+                    {t.venue !== champ.venue && <span class="small"> · {t.venue}</span>}
+                  </th>
+                  <td class="num">{t.time ?? '—'}</td>
+                  <td>{list(t.authors)}</td>
+                  <td>{list(t.hosts)}</td>
+                  <td>
+                    {played.has(t.n) ? (
+                      <a href={paths.tour(champ.number, league.id, t.n)}>{ka.viewResults}<span class="sr-only">: {ka.tour(t.n)}</span> →</a>
+                    ) : (
+                      <span class="muted">—</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    );
+  })}
+</Base>
